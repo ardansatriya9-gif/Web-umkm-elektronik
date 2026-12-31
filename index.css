@@ -1,0 +1,570 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-nx-950: #120220;
+  --color-nx-900: #1A042B;
+  --color-nx-850: #230739;
+  --color-nx-800: #2D0B47;
+  --color-nx-700: #3E1260;
+  --color-nx-gold: #FFC82C;
+  --color-nx-gold-hover: #F0B400;
+}
+
+:root {
+  color-scheme: light;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+html,
+body {
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Smooth scroll-reveal variants */
+.reveal-item {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition:
+    opacity 380ms var(--ease-out-expo),
+    transform 420ms var(--ease-out-expo);
+  will-change: opacity, transform;
+}
+
+.reveal-item[data-reveal='scale'] {
+  transform: translate3d(0, 12px, 0) scale(0.96);
+}
+
+.reveal-item[data-reveal='left'] {
+  transform: translate3d(-22px, 0, 0);
+}
+
+.reveal-item[data-reveal='right'] {
+  transform: translate3d(22px, 0, 0);
+}
+
+.reveal-item.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Page transition */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-page-in {
+  animation: page-in 380ms var(--ease-out-expo) forwards;
+}
+
+/* Crisp entrance for swapped hero tab / carousel content */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-hero-rise {
+  opacity: 0;
+  animation: hero-rise 460ms var(--ease-out-expo) forwards;
+}
+
+/* Subtle Ken Burns motion on active banner photography */
+@keyframes ken-burns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.06) translate3d(-1.2%, -0.6%, 0);
+  }
+}
+
+.animate-ken-burns {
+  animation: ken-burns 6400ms linear forwards;
+  will-change: transform;
+}
+
+/* Directional carousel slide entrances */
+@keyframes slide-enter-next {
+  from {
+    opacity: 0;
+    transform: translate3d(22px, 0, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes slide-enter-prev {
+  from {
+    opacity: 0;
+    transform: translate3d(-22px, 0, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-slide-next {
+  animation: slide-enter-next 420ms var(--ease-out-expo) forwards;
+}
+
+.animate-slide-prev {
+  animation: slide-enter-prev 420ms var(--ease-out-expo) forwards;
+}
+
+/* Progress bar for auto-advancing promo carousel */
+@keyframes banner-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-banner-progress {
+  transform-origin: left;
+  animation: banner-progress 5800ms linear forwards;
+}
+
+.animate-banner-progress.is-paused {
+  animation-play-state: paused;
+}
+
+/* Smooth panel / image swap transitions */
+@keyframes image-swap {
+  from {
+    opacity: 0.2;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-image-swap {
+  animation: image-swap 420ms var(--ease-out-expo) forwards;
+}
+
+@keyframes panel-swap {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-panel-swap {
+  animation: panel-swap 320ms var(--ease-out-expo) forwards;
+}
+
+/* Subtle ambient light drift inside dark hero/promo surfaces */
+@keyframes ambient-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(24px, -18px, 0) scale(1.08);
+  }
+}
+
+@keyframes ambient-drift-alt {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-22px, 16px, 0) scale(1.06);
+  }
+}
+
+.animate-ambient-drift {
+  animation: ambient-drift 12s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-ambient-drift-alt {
+  animation: ambient-drift-alt 15s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Subtle floating motion for decorative hero photo frame */
+@keyframes float-gentle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+.animate-float-gentle {
+  animation: float-gentle 5.5s ease-in-out infinite;
+}
+
+/* Countdown digit flip tick when value updates */
+@keyframes digit-tick {
+  0% {
+    opacity: 0.35;
+    transform: translate3d(0, -6px, 0) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-digit-tick {
+  display: inline-block;
+  animation: digit-tick 280ms var(--ease-out-expo) forwards;
+}
+
+/* Hanging lanyard gentle pendulum sway (pauses on hover/flip) */
+@keyframes lanyard-sway {
+  0%, 100% {
+    transform: rotate(-0.85deg);
+  }
+  50% {
+    transform: rotate(0.85deg);
+  }
+}
+
+.lanyard-swing {
+  transform-origin: 50% 0%;
+  animation: lanyard-sway 5.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.lanyard-swing:hover,
+.lanyard-swing:focus-within,
+.lanyard-swing.is-flipped-wrap {
+  animation-play-state: paused;
+}
+
+/* 3D Flip Card for Official Channels */
+.flip-card {
+  perspective: 1100px;
+}
+
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 620ms var(--ease-spring);
+  transform-style: preserve-3d;
+}
+
+.flip-card.is-flipped .flip-card-inner {
+  transform: rotateY(180deg);
+}
+
+.flip-card-face {
+  position: absolute;
+  inset: 0;
+  outline: 1px solid transparent;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-card-back {
+  transform: rotateY(180deg);
+}
+
+/* Tactile button sheen sweep on hover */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.42) 50%,
+    transparent 80%
+  );
+  transform: translate3d(-130%, 0, 0);
+  transition: transform 620ms var(--ease-out-expo);
+}
+
+.btn-sheen:hover::after {
+  transform: translate3d(130%, 0, 0);
+}
+
+/* Interactive tactile press & lift */
+.btn-press {
+  transition:
+    transform 180ms var(--ease-out-expo),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 220ms var(--ease-out-expo);
+}
+
+.btn-press:hover:not(:disabled) {
+  transform: translate3d(0, -1px, 0);
+}
+
+.btn-press:active:not(:disabled) {
+  transform: translate3d(0, 0, 0) scale(0.96);
+}
+
+/* Smooth elevated card hover */
+.card-lift {
+  transition:
+    transform 280ms var(--ease-out-expo),
+    border-color 220ms ease,
+    box-shadow 300ms var(--ease-out-expo),
+    background-color 200ms ease;
+}
+
+.card-lift:hover {
+  transform: translate3d(0, -4px, 0);
+  box-shadow: 0 14px 30px -14px rgba(26, 4, 43, 0.2);
+}
+
+.dark .card-lift:hover {
+  box-shadow: 0 16px 32px -14px rgba(0, 0, 0, 0.58);
+}
+
+/* Smooth cart bump when adding item */
+@keyframes cart-bump {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.12) rotate(-2deg); }
+  70% { transform: scale(0.96) rotate(1deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+.animate-cart-bump {
+  animation: cart-bump 360ms var(--ease-spring);
+}
+
+/* Springy heart feedback */
+@keyframes heart-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.32); }
+  65% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+
+.animate-heart-pop {
+  animation: heart-pop 340ms var(--ease-spring);
+}
+
+/* Crisp pop-in for checkmarks / badges */
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-pop-in {
+  animation: pop-in 260ms var(--ease-spring) forwards;
+}
+
+/* Smooth nav active underline */
+@keyframes nav-underline-in {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+.animate-nav-underline {
+  transform-origin: left;
+  animation: nav-underline-in 260ms var(--ease-out-expo) forwards;
+}
+
+/* Drawer slide transitions */
+@keyframes slide-in-right {
+  from { transform: translate3d(100%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes slide-down {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes bar-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-card-enter {
+  opacity: 0;
+  animation: card-enter 400ms var(--ease-out-expo) forwards;
+}
+
+.animate-drawer-in {
+  animation: slide-in-right 320ms var(--ease-out-expo) forwards;
+}
+
+.animate-slide-down {
+  animation: slide-down 240ms var(--ease-out-expo) forwards;
+}
+
+.animate-bar-up {
+  animation: bar-up 340ms var(--ease-out-expo) forwards;
+}
+
+.animate-fade-in {
+  animation: fade-in 240ms ease-out forwards;
+}
+
+.animate-toast-in {
+  animation: toast-in 280ms var(--ease-spring) forwards;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .reveal-item,
+  .reveal-item[data-reveal='scale'],
+  .reveal-item[data-reveal='left'],
+  .reveal-item[data-reveal='right'] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .animate-page-in,
+  .animate-hero-rise,
+  .animate-ken-burns,
+  .animate-slide-next,
+  .animate-slide-prev,
+  .animate-banner-progress,
+  .animate-image-swap,
+  .animate-panel-swap,
+  .animate-ambient-drift,
+  .animate-ambient-drift-alt,
+  .animate-float-gentle,
+  .animate-digit-tick,
+  .lanyard-swing,
+  .animate-cart-bump,
+  .animate-heart-pop,
+  .animate-pop-in,
+  .animate-nav-underline,
+  .animate-drawer-in,
+  .animate-slide-down,
+  .animate-bar-up,
+  .animate-fade-in,
+  .animate-toast-in,
+  .animate-card-enter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .btn-sheen::after {
+    display: none;
+  }
+  .card-lift:hover,
+  .btn-press:hover:not(:disabled),
+  .btn-press:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* Focus visibility */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #FFC82C;
+  outline-offset: 2px;
+}
+
+/* Tabular numerals for prices and countdown */
+.tabular-price {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle scrollbars for filter strip */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

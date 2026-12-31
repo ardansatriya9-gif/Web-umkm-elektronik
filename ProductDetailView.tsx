@@ -1,0 +1,437 @@
+import { useEffect, useState } from 'react';
+import {
+  ArrowLeft,
+  Check,
+  Heart,
+  Link2,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Star,
+} from 'lucide-react';
+import { CATEGORIES } from '../data/storeData';
+import type { Product } from '../types/store';
+import {
+  copyTextToClipboard,
+  formatRupiah,
+  getDiscountPercent,
+  getSimilarProducts,
+} from '../utils/storeLogic';
+import { BrandLogo } from './BrandLogo';
+import { CountryFlag } from './CountryFlag';
+import { ProductCard } from './ProductCard';
+import { SmartImage } from './SmartImage';
+
+interface ProductDetailViewProps {
+  product: Product;
+  notFoundSlug?: string | null;
+  allProducts: Product[];
+  wishlistIds: string[];
+  onBack: () => void;
+  onSelectProduct: (product: Product) => void;
+  onAddToCart: (product: Product, colorName: string, quantity: number) => void;
+  onToggleWishlist: (productId: string) => void;
+  onShareCopied?: () => void;
+  onShareFailed?: () => void;
+}
+
+export function ProductDetailView({
+  product,
+  notFoundSlug,
+  allProducts,
+  wishlistIds,
+  onBack,
+  onSelectProduct,
+  onAddToCart,
+  onToggleWishlist,
+  onShareCopied,
+  onShareFailed,
+}: ProductDetailViewProps) {
+  const [selectedImageIdx, setSelectedImageIdx] = useState(0);
+  const [selectedColor, setSelectedColor] = useState(product.colors[0]?.name ?? 'Standar');
+  const [quantity, setQuantity] = useState(1);
+  const [linkCopied, setLinkCopied] = useState(false);
+
+  useEffect(() => {
+    setSelectedImageIdx(0);
+    setSelectedColor(product.colors[0]?.name ?? 'Standar');
+    setQuantity(1);
+    setLinkCopied(false);
+  }, [product]);
+
+  if (notFoundSlug) {
+    return (
+      <div className="mx-auto max-w-[720px] px-4 py-16 text-center sm:px-6 sm:py-24">
+        <div className="rounded-3xl border border-dashed border-slate-300 px-6 py-16 dark:border-white/15">
+          <h1 className="text-2xl font-bold text-[#1E0533] dark:text-white">
+            Produk tidak ditemukan
+          </h1>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+            Tautan produk <span className="font-mono text-xs">{notFoundSlug}</span> tidak tersedia atau sudah dipindahkan.
+          </p>
+          <button
+            type="button"
+            onClick={onBack}
+            className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#FFC82C] px-5 py-2.5 text-sm font-bold text-[#1E0533] transition-colors hover:bg-[#F5B400]"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>Kembali ke Katalog</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const categoryName =
+    CATEGORIES.find((c) => c.id === product.category)?.name ?? product.category;
+  const discount = getDiscountPercent(product.price, product.originalPrice);
+  const isWishlisted = wishlistIds.includes(product.id);
+  const similar = getSimilarProducts(allProducts, product, 4);
+
+  const isOutOfStock = product.stock <= 0;
+
+  const handleAdd = () => {
+    if (isOutOfStock) return;
+    onAddToCart(product, selectedColor, quantity);
+  };
+
+  const handleCopyLink = async () => {
+    const shareUrl =
+      typeof window !== 'undefined'
+        ? `${window.location.origin}/produk/${encodeURIComponent(product.slug)}`
+        : '';
+    if (!shareUrl) return;
+    const ok = await copyTextToClipboard(shareUrl);
+    if (ok) {
+      setLinkCopied(true);
+      onShareCopied?.();
+      window.setTimeout(() => setLinkCopied(false), 2200);
+    } else {
+      setLinkCopied(false);
+      onShareFailed?.();
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-[1200px] px-4 py-8 pb-24 sm:px-6 sm:py-10 lg:pb-12">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex min-h-[40px] items-center gap-2 text-sm font-medium text-slate-600 transition-colors hover:text-[#1E0533] dark:text-slate-400 dark:hover:text-white"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <span>Kembali ke Katalog</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={handleCopyLink}
+          className="inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#1E0533] transition-colors hover:border-[#FFC82C] dark:border-white/15 dark:bg-[#210636] dark:text-white dark:hover:border-[#FFC82C]"
+        >
+          {linkCopied ? (
+            <>
+              <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+              <span>Link Disalin</span>
+            </>
+          ) : (
+            <>
+              <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Salin Link Produk</span>
+            </>
+          )}
+        </button>
+      </div>
+
+      {/* Main split */}
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
+        {/* Gallery */}
+        <div className="space-y-3 lg:col-span-7">
+          <div className="group aspect-[4/3] w-full overflow-hidden rounded-3xl border border-[#EFEBF5] bg-[#F7F5FA] p-4 shadow-sm sm:p-6 dark:border-white/10 dark:bg-[#EAE4F2]">
+            <SmartImage
+              key={product.images[selectedImageIdx] ?? product.images[0]}
+              src={product.images[selectedImageIdx] ?? product.images[0]}
+              alt={`${product.name} — gambar ${selectedImageIdx + 1}`}
+              eager
+              className="animate-image-swap h-full w-full object-contain mix-blend-multiply transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]"
+            />
+          </div>
+
+          {product.images.length > 1 && (
+            <div className="grid grid-cols-4 gap-3 sm:grid-cols-5">
+              {product.images.map((img, idx) => (
+                <button
+                  key={`${img}-${idx}`}
+                  type="button"
+                  onClick={() => setSelectedImageIdx(idx)}
+                  aria-label={`Tampilkan foto ${idx + 1} dari ${product.name}`}
+                  aria-current={selectedImageIdx === idx}
+                  className={`aspect-[4/3] overflow-hidden rounded-xl border border-[#EFEBF5] bg-[#F7F5FA] p-1.5 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-95 dark:border-white/10 dark:bg-[#EAE4F2] ${
+                    selectedImageIdx === idx
+                      ? '-translate-y-0.5 ring-2 ring-[#FFC82C] ring-offset-2 ring-offset-white dark:ring-offset-[#1E0533]'
+                      : 'opacity-70 hover:-translate-y-0.5 hover:opacity-100'
+                  }`}
+                >
+                  <SmartImage
+                    src={img}
+                    alt={`${product.name} thumbnail ${idx + 1}`}
+                    className="h-full w-full object-contain mix-blend-multiply"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Purchase module */}
+        <div className="lg:col-span-5">
+          <div className="lg:sticky lg:top-24">
+            <div className="mb-3 flex flex-wrap items-center gap-2.5 rounded-xl border border-[#E5E0EE] bg-[#F7F5FA] p-2.5 dark:border-white/10 dark:bg-[#210636]">
+              <BrandLogo brand={product.brand} size="md" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-bold text-[#1E0533] dark:text-white">
+                  {product.brand}
+                </p>
+                <p className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-purple-200/75">
+                  <CountryFlag country={product.brandCountry} size="xs" />
+                  <span>{product.brandCountry}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{product.brandRegion}</span>
+                </p>
+              </div>
+              <span className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 dark:bg-[#160324] dark:text-purple-100/80">
+                {categoryName}
+              </span>
+            </div>
+
+            <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+              <span className="inline-flex items-center gap-1 tabular-price">
+                <Star className="h-3.5 w-3.5 text-[#FFC82C]" fill="currentColor" aria-hidden="true" />
+                {product.rating.toFixed(1)} ({product.reviewCount} ulasan)
+              </span>
+              <span aria-hidden="true">·</span>
+              <span
+                className={
+                  isOutOfStock
+                    ? 'font-medium text-red-600 dark:text-red-400'
+                    : product.stock > 5
+                      ? 'font-medium text-emerald-700 dark:text-emerald-400'
+                      : 'font-medium text-amber-700 dark:text-amber-400'
+                }
+              >
+                {isOutOfStock ? 'Stok habis sementara' : `Stok ${product.stock} tersisa`}
+              </span>
+            </div>
+
+            <h1 className="text-2xl font-bold leading-tight tracking-tight text-[#1E0533] sm:text-3xl dark:text-white [text-wrap:balance]">
+              {product.name}
+            </h1>
+
+            <div className="mt-4 flex flex-wrap items-baseline gap-3">
+              <span className="tabular-price text-2xl font-bold text-[#1E0533] sm:text-3xl dark:text-white">
+                {formatRupiah(product.price)}
+              </span>
+              {product.originalPrice && product.originalPrice > product.price && (
+                <>
+                  <span className="tabular-price text-base text-slate-400 line-through dark:text-slate-500">
+                    {formatRupiah(product.originalPrice)}
+                  </span>
+                  <span className="text-sm font-semibold text-[#B47900] dark:text-[#FFC82C]">
+                    Hemat {discount}%
+                  </span>
+                </>
+              )}
+            </div>
+
+            <p className="mt-4 text-sm leading-relaxed text-slate-600 sm:text-[15px] dark:text-slate-300">
+              {product.description}
+            </p>
+
+            {/* Color selector */}
+            <div className="mt-6 border-t border-slate-200 pt-5 dark:border-white/10">
+              <p className="mb-3 text-sm font-medium text-[#1E0533] dark:text-white">
+                Pilihan Warna:{' '}
+                <span className="font-semibold text-slate-600 dark:text-slate-300">
+                  {selectedColor}
+                </span>
+              </p>
+              <div className="flex flex-wrap gap-2.5">
+                {product.colors.map((color) => {
+                  const active = selectedColor === color.name;
+                  return (
+                    <button
+                      key={color.name}
+                      type="button"
+                      onClick={() => setSelectedColor(color.name)}
+                      aria-pressed={active}
+                      className={`btn-press inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium ${
+                        active
+                          ? 'border-[#FFC82C] bg-[#FFC82C]/12 text-[#1E0533] shadow-sm dark:bg-[#FFC82C]/18 dark:text-white'
+                          : 'border-slate-200 text-slate-700 hover:border-slate-400 dark:border-white/15 dark:text-slate-300'
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="h-4 w-4 rounded-full border border-black/15 dark:border-white/25"
+                        style={{ backgroundColor: color.hex }}
+                      />
+                      <span>{color.name}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Quantity & actions */}
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div
+                className="flex h-12 items-center rounded-xl border border-slate-200 bg-white dark:border-white/15 dark:bg-[#260842]"
+                aria-label="Pengatur jumlah"
+              >
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  disabled={isOutOfStock || quantity <= 1}
+                  aria-label="Kurangi jumlah"
+                  className="flex h-12 w-10 items-center justify-center text-slate-600 disabled:opacity-35 dark:text-slate-300"
+                >
+                  <Minus className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <span className="tabular-price w-8 text-center text-sm font-semibold text-[#1E0533] dark:text-white">
+                  {isOutOfStock ? 0 : quantity}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
+                  disabled={isOutOfStock || quantity >= product.stock}
+                  aria-label="Tambah jumlah"
+                  className="flex h-12 w-10 items-center justify-center text-slate-600 disabled:opacity-35 dark:text-slate-300"
+                >
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleAdd}
+                disabled={isOutOfStock}
+                className={`inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold ${
+                  isOutOfStock
+                    ? 'cursor-not-allowed bg-slate-200 text-slate-500 dark:bg-white/10 dark:text-slate-400'
+                    : 'btn-sheen btn-press bg-[#FFC82C] text-[#1E0533] hover:bg-[#F5B400] hover:shadow-[0_10px_22px_-8px_rgba(255,200,44,0.55)]'
+                }`}
+              >
+                <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+                <span>{isOutOfStock ? 'Stok Habis' : 'Tambah ke Keranjang'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onToggleWishlist(product.id)}
+                aria-label={isWishlisted ? 'Hapus dari wishlist' : 'Simpan ke wishlist'}
+                aria-pressed={isWishlisted}
+                className={`btn-press flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border ${
+                  isWishlisted
+                    ? 'border-[#FFC82C] bg-[#FFC82C]/12 text-[#FFC82C]'
+                    : 'border-slate-200 text-slate-600 hover:border-rose-400 hover:text-rose-500 dark:border-white/15 dark:text-slate-300 dark:hover:border-rose-400 dark:hover:text-rose-400'
+                }`}
+              >
+                <Heart
+                  key={isWishlisted ? 'on' : 'off'}
+                  className="animate-heart-pop h-5 w-5"
+                  fill={isWishlisted ? 'currentColor' : 'none'}
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
+
+            {/* Specifications */}
+            <div className="mt-8 border-t border-slate-200 pt-6 dark:border-white/10">
+              <h2 className="mb-3 text-sm font-semibold text-[#1E0533] dark:text-white">
+                Spesifikasi
+              </h2>
+              <dl className="divide-y divide-slate-100 text-sm dark:divide-white/8">
+                <div className="flex justify-between gap-4 py-2.5">
+                  <dt className="text-slate-500 dark:text-slate-400">Brand / Asal</dt>
+                  <dd className="text-right font-medium text-[#1E0533] dark:text-slate-100">
+                    {product.brand} — {product.brandCountry} ({product.brandRegion})
+                  </dd>
+                </div>
+                {product.specs.map((spec) => (
+                  <div key={spec.label} className="flex justify-between gap-4 py-2.5">
+                    <dt className="text-slate-500 dark:text-slate-400">{spec.label}</dt>
+                    <dd className="text-right font-medium text-[#1E0533] dark:text-slate-100">
+                      {spec.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+
+            {/* Compatible Devices */}
+            <div className="mt-6 border-t border-slate-200 pt-6 dark:border-white/10">
+              <h2 className="mb-3 text-sm font-semibold text-[#1E0533] dark:text-white">
+                Perangkat yang Cocok
+              </h2>
+              <ul className="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+                {product.compatibleDevices.map((dev) => (
+                  <li key={dev} className="flex items-start gap-2">
+                    <Check
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#FFC82C]"
+                      aria-hidden="true"
+                    />
+                    <span>{dev}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Similar Products */}
+      <section className="mt-20 border-t border-slate-200 pt-14 dark:border-white/10">
+        <h2 className="mb-6 text-2xl font-bold tracking-tight text-[#1E0533] dark:text-white">
+          Produk Serupa
+        </h2>
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {similar.map((item) => (
+            <ProductCard
+              key={item.id}
+              product={item}
+              isWishlisted={wishlistIds.includes(item.id)}
+              onSelect={onSelectProduct}
+              onAddToCart={(p) => onAddToCart(p, p.colors[0]?.name ?? 'Standar', 1)}
+              onToggleWishlist={onToggleWishlist}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* Mobile sticky buy bar (slim, compact under 15% cap) */}
+      <div className="animate-bar-up fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-slate-200 bg-white/95 px-4 py-2.5 shadow-[0_-8px_24px_-12px_rgba(26,4,43,0.18)] backdrop-blur-md lg:hidden dark:border-white/10 dark:bg-[#1E0533]/95">
+        <div className="min-w-0">
+          <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+            {selectedColor} · x{quantity}
+          </p>
+          <p className="tabular-price text-base font-bold text-[#1E0533] dark:text-white">
+            {formatRupiah(product.price * quantity)}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleAdd}
+          disabled={isOutOfStock}
+          className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-xl px-5 text-sm font-bold ${
+            isOutOfStock
+              ? 'cursor-not-allowed bg-slate-200 text-slate-500 dark:bg-white/10 dark:text-slate-400'
+              : 'btn-sheen btn-press bg-[#FFC82C] text-[#1E0533] hover:bg-[#F5B400]'
+          }`}
+        >
+          <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+          <span>{isOutOfStock ? 'Habis' : 'Tambah'}</span>
+        </button>
+      </div>
+    </div>
+  );
+}
