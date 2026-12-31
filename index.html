@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231A042B'/%3E%3Crect x='14' y='14' width='12' height='12' rx='2' fill='%23FFC82C'/%3E%3Ctext x='32' y='48' text-anchor='middle' font-family='system-ui,sans-serif' font-size='28' font-weight='800' fill='%23FFFFFF'%3EN%3C/text%3E%3C/svg%3E"
+    />
+    <title>NEXORA — Aksesoris Gadget Premium</title>
+    <meta
+      name="description"
+      content="Toko aksesoris gadget modern NEXORA dengan kurasi produk HP, laptop, tablet, smartwatch, audio, dan gaming. Komplit, nyaman, bergaransi, pesan cepat via WhatsApp."
+    />
+    <meta property="og:title" content="NEXORA — Aksesoris Gadget Premium" />
+    <meta
+      property="og:description"
+      content="Kurasi aksesoris gadget berdesain presisi untuk produktivitas dan gaya hidup harian. Checkout praktis langsung ke WhatsApp."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('nexora-theme');
+          if (saved === 'light' || saved === '"light"') {
+            document.documentElement.classList.remove('dark');
+          } else {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+  </head>
+  <body class="bg-[#FAF9FC] text-[#1A042B] antialiased transition-colors duration-200 dark:bg-[#140223] dark:text-[#F8F5FC]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
